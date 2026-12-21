@@ -4,6 +4,7 @@
 
 **A small, clean REST API for shortening URLs, built on Laravel 12 with a repository–service architecture.**
 
+[![Tests](https://github.com/abhinand-codes/url-shortener-api/actions/workflows/tests.yml/badge.svg)](https://github.com/abhinand-codes/url-shortener-api/actions/workflows/tests.yml)
 ![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?style=flat-square&logo=laravel&logoColor=white)
 ![PHP](https://img.shields.io/badge/PHP-8.2+-777BB4?style=flat-square&logo=php&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-ready-4479A1?style=flat-square&logo=mysql&logoColor=white)
@@ -47,6 +48,14 @@ php artisan serve
 
 The default `.env.example` uses SQLite; set `DB_CONNECTION=mysql` and the `DB_*` values to use MySQL.
 
+## Tests
+
+```bash
+php artisan test
+```
+
+13 tests cover creating, validating, redirecting (with click counting), stats, updating and deleting short URLs, plus the Base62 encoder. CI runs them on PHP 8.2, 8.3 and 8.4 for every push and pull request.
+
 ## Project layout
 
 ```
@@ -61,6 +70,5 @@ app/
 
 ## Roadmap
 
-- Feature tests for each endpoint
 - Rate limiting and optional link expiry
 - Redis caching for hot redirects
