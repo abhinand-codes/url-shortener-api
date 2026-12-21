@@ -1,59 +1,66 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+<div align="center">
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+# URL Shortener API
 
-## About Laravel
+**A small, clean REST API for shortening URLs, built on Laravel 12 with a repository–service architecture.**
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?style=flat-square&logo=laravel&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.2+-777BB4?style=flat-square&logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-ready-4479A1?style=flat-square&logo=mysql&logoColor=white)
+![REST](https://img.shields.io/badge/API-REST-2C5364?style=flat-square)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+</div>
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Highlights
 
-## Learning Laravel
+- **Collision-free short codes.** The code is the row's auto-increment ID encoded in Base62 (`app/Helpers/Base62.php`), so there are no retries and no random-string collisions.
+- **Layered design.** `Controller → Service → Repository → Model`. Controllers stay thin, business logic lives in `ShortUrlService`, and data access is isolated in `ShortUrlRepository`.
+- **Validated input.** Form Requests (`StoreShortUrlRequest`, `UpdateShortUrlRequest`) and an API Resource for the stats payload.
+- **Click tracking.** Every redirect increments a counter exposed by the stats endpoint.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## API
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/short-urls` | Create a short URL from `original_url` |
+| `GET` | `/api/short-urls/{code}/stats` | Original URL and click count |
+| `PUT` | `/api/short-urls/{code}` | Change the destination URL |
+| `DELETE` | `/api/short-urls/{code}` | Delete a short URL |
+| `GET` | `/{code}` | Redirect to the original URL and record the click |
 
-## Laravel Sponsors
+```bash
+curl -X POST http://localhost:8000/api/short-urls \
+  -H "Content-Type: application/json" -H "Accept: application/json" \
+  -d '{"original_url": "https://laravel.com/docs"}'
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Run locally
 
-### Premium Partners
+```bash
+git clone https://github.com/abhinand-codes/url-shortener-api.git
+cd url-shortener-api
+composer install
+cp .env.example .env && php artisan key:generate
+php artisan migrate
+php artisan serve
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+The default `.env.example` uses SQLite; set `DB_CONNECTION=mysql` and the `DB_*` values to use MySQL.
 
-## Contributing
+## Project layout
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```
+app/
+├── Helpers/Base62.php            # ID → short code
+├── Http/Controllers/             # Api/ShortUrlController, RedirectController
+├── Http/Requests/                # Validation
+├── Http/Resources/               # ShortUrlStatsResource
+├── Repositories/ShortUrlRepository.php
+└── Services/ShortUrlService.php
+```
 
-## Code of Conduct
+## Roadmap
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Feature tests for each endpoint
+- Rate limiting and optional link expiry
+- Redis caching for hot redirects
